@@ -1,21 +1,15 @@
 const { Worker } = require("worker_threads");
 
+// Imagine we've got another shared resource...
 const number = new Uint32Array(new SharedArrayBuffer(4)); // 32-bit number
-const seal = new SharedArrayBuffer(4);
 
-const THREADS = 20;
-let completed = 0;
+const A = new SharedArrayBuffer(4);
+const B = new SharedArrayBuffer(4);
 
-for (let i = 0; i < THREADS; i++) {
-  const worker = new Worker("./calc.js", {
-    workerData: { number: number.buffer, seal },
-  });
+new Worker("./calc1.js", {
+  workerData: { number: number.buffer, A, B },
+});
 
-  worker.on("exit", () => {
-    completed++;
-
-    if (completed === THREADS) {
-      console.log("Final number is: ", number[0]);
-    }
-  });
-}
+new Worker("./calc2.js", {
+  workerData: { number: number.buffer, A, B },
+});
